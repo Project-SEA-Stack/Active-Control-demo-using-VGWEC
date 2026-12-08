@@ -109,20 +109,19 @@ cpp-vgoswec/
 
 ## Prerequisites
 
-- **SEA-Stack** (installed, `SEAStack_DIR` set)
-- **Project Chrono** ≥ 10.0, installed (not build-tree), with the **same
-  `-march=native` / SIMD settings as everything it shares Eigen objects with**
+- **SEA-Stack v1.2.0** (installed, `SEAStack_DIR` set). Tested with
+  `v1.2.0-local` = v1.2.0 + cherry-pick `079d37e`, built by
+  [`linux-seastack-setup`](https://github.com/salhus/linux-seastack-setup).
+- **Project Chrono** 10.0.0, installed (not build-tree), built **portable**:
+  `CH_USE_SIMD=OFF` and `-DEIGEN_MAX_ALIGN_BYTES=16 -DEIGEN_MAX_STATIC_ALIGN_BYTES=16`
 
-  > **ABI warning.** Chrono v10 exports `-march=native` to consumers, which sets
-  > `EIGEN_MAX_ALIGN_BYTES=32`. Any downstream code exchanging Eigen objects with
-  > Chrono-linked code must match, or Eigen allocates with `malloc` and frees with
-  > `handmade_aligned_free` → heap-buffer-overflow. This bit us via
-  > `HydroData::GetInfAddedMassMatrix` crossing into `cpp-vgoswec`.
-  >
-  > Older notes in this repo claimed SEA-Stack requires `CH_USE_SIMD=OFF`. The
-  > current working stack is built with **SIMD ON** and `-march=native`, and builds
-  > and runs clean. Treat the `OFF` claim as unverified until confirmed against
-  > SEA-Stack's own build configuration.
+  > **ABI warning.** SEA-Stack ≥ v1.0.0 pins `EIGEN_MAX_ALIGN_BYTES=16` on
+  > `SEAStack::Core`. Chrono, SEA-Stack and this app exchange Eigen objects, so
+  > all three must agree, or Eigen allocates with one alignment and frees with
+  > another → heap-buffer-overflow (this bit us via
+  > `HydroData::GetInfAddedMassMatrix`). Never add `-march=native` anywhere in the
+  > chain. Until 2026-12-07 this repo documented the opposite (native Chrono,
+  > SIMD ON); that setup is retired — see `docs/EOD_SUMMARY_2026-09-16.md`.
 
 - **yaml-cpp** ≥ 0.7
 - **Eigen3** ≥ 3.4
