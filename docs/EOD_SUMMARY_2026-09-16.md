@@ -1,5 +1,12 @@
 # End of Day — 2026-09-16
 
+> **Superseded 2026-12-07.** The SIMD-ON / `-march=native` conclusion below was
+> reversed: SEA-Stack ≥ v1.0.0 pins `EIGEN_MAX_ALIGN_BYTES=16`, so Chrono 10 is
+> now built portable (`CH_USE_SIMD=OFF`) and nothing may add `-march=native`.
+> `~/TOOLCHAIN.md` was replaced by
+> [`linux-seastack-setup`](https://github.com/salhus/linux-seastack-setup).
+> Kept as a historical record.
+
 Infrastructure day. No simulation results changed; the work was on the **build
 environment and toolchain switching**, which had two silent-failure modes that
 could have produced wrong results without any error message.
