@@ -24,8 +24,10 @@ double PIDController::Compute(double measurement, double time) {
     // Backward-Euler discrete:
     //   D[k] = alpha * D[k-1] + (1-alpha) * kd * (e[k] - e[k-1]) / dt
     //   alpha = tau_d / (tau_d + dt)
-    const double alpha_d = params_.tau_d / (params_.tau_d + dt);
-    const double deriv_error = first_call ? 0.0 : (error - prev_error_) / dt;
+    // Repeated (or backward) time: no derivative, no integration; hold filter state.
+    const bool stalled = !first_call && dt <= 0.0;
+    const double alpha_d = stalled ? 1.0 : params_.tau_d / (params_.tau_d + dt);
+    const double deriv_error = (first_call || stalled) ? 0.0 : (error - prev_error_) / dt;
     const double D = alpha_d * deriv_state_
                    + (1.0 - alpha_d) * params_.kd * deriv_error;
     prev_error_ = error;
@@ -40,7 +42,7 @@ double PIDController::Compute(double measurement, double time) {
     // Integrator advances only when output is NOT saturated.
     const bool saturated = (u != u_unsat);
     if (!saturated) {
-        integral_ += error * dt;
+        integral_ += error * (stalled ? 0.0 : dt);
     }
 
     // Update derivative state for next call

@@ -31,8 +31,10 @@ endif()
 message(STATUS "CMAKE_PREFIX_PATH (effective): ${CMAKE_PREFIX_PATH}")
 
 # ─── Dependencies ─────────────────────────────────────────────────────────────
+# Chrono first, with Parsers: ChronoConfig has an include guard, so the first
+# find_package(Chrono) wins, and only the Parsers component loads urdfdom.
+find_package(Chrono   REQUIRED COMPONENTS Parsers)
 find_package(SEAStack REQUIRED)
-find_package(Chrono   REQUIRED)
 find_package(yaml-cpp REQUIRED)
 find_package(Eigen3   REQUIRED NO_MODULE)
 
@@ -110,6 +112,18 @@ if(SEASTACK_APP_LIB)
   endif()
   set_target_properties(SEAStack::app_lib PROPERTIES
     IMPORTED_LOCATION "${SEASTACK_APP_LIB}")
+  # app_lib is static: its deps must follow it on the link line (SEA-Stack v1.2.0
+  # GUI helpers call into ChronoAdapter/VizCore).
+  set(_app_deps SEAStack::ChronoAdapter Chrono::Chrono_parsers)
+  if(TARGET SEAStack::VizCore)
+    list(APPEND _app_deps SEAStack::VizCore)
+  endif()
+  if(UNIX AND NOT APPLE)
+    find_package(X11 REQUIRED)
+    list(APPEND _app_deps X11::X11)
+  endif()
+  set_target_properties(SEAStack::app_lib PROPERTIES
+    INTERFACE_LINK_LIBRARIES "${_app_deps}")
   message(STATUS "seastack_app_lib: ${SEASTACK_APP_LIB}")
 else()
   message(WARNING
@@ -162,7 +176,8 @@ if(BUILD_TESTING)
     add_executable(smoke_test tests/smoke_test.cpp)
     target_link_libraries(smoke_test
       PRIVATE vgoswec_core vgoswec_chrono GTest::gtest GTest::gtest_main)
-    add_test(NAME smoke_test COMMAND smoke_test)
+    # Tests open repo-relative paths (config/, docs/, hydroData/).
+    add_test(NAME smoke_test COMMAND smoke_test WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
   else()
     message(STATUS "GTest not found — smoke_test disabled")
   endif()
