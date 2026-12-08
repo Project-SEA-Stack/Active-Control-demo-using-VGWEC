@@ -149,8 +149,10 @@ produce a clean configure, build, and run.
 source scripts/setup_env.sh
 ```
 
-**Option B — toolchain aliases** (if you maintain `~/env/` toolchain scripts;
-see `~/TOOLCHAIN.md`):
+**Option B — toolchain aliases** (the `~/env/` scripts from
+[`salhus/linux-seastack-setup`](https://github.com/salhus/linux-seastack-setup); its
+[`NEW_MACHINE.md`](https://github.com/salhus/linux-seastack-setup/blob/main/NEW_MACHINE.md) builds VSG, Chrono 10 portable,
+and SEA-Stack v1.2.0-local and clones this repo to `~/projects/work/cpp-vgoswec`):
 
 ```bash
 chrono10 && seastack
